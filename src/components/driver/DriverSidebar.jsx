@@ -5,7 +5,7 @@ import NotificationBell from "../NotificationBell";
 import ChatBell from "../ChatBell";
 import {
   LayoutDashboard, Inbox, Navigation, History, User, ShieldCheck, IndianRupee, CalendarClock, Wallet,
-  LogOut, X,
+  LogOut, X, Wrench,
 } from "lucide-react";
 
 const NAV = [
@@ -18,6 +18,7 @@ const NAV = [
       { label: "Earnings", icon: IndianRupee, path: "/driver/earnings" },
       { label: "Wallet", icon: Wallet, path: "/driver/wallet" },
       { label: "Monthly Hiring", icon: CalendarClock, path: "/driver/monthly-hiring" },
+      { label: "Nearby Mechanics", icon: Wrench, path: "/driver/mechanics" },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { Navigation, Gauge, Wallet, Clock, TrendingUp, Truck, PackagePlus } from "lucide-react";
+import { useOutletContext, useNavigate } from "react-router-dom";
+import { Navigation, Gauge, Wallet, Clock, TrendingUp, Truck, PackagePlus, Wrench, ChevronRight } from "lucide-react";
 import Badge from "../../components/driver/Badge";
 import RouteMapPanel from "../../components/driver/RouteMapPanel";
 import KycReminderBanner from "../../components/kyc/KycReminderBanner";
@@ -31,6 +31,7 @@ const formatTimeOnly = (value) => {
 };
 
 export default function Home() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   // Online/offline tracking lives in DriverAppLayout (see App.jsx) so it survives navigating
   // between driver pages — the toggle itself only shows here, on the dashboard, instead of
@@ -180,6 +181,23 @@ export default function Home() {
       </div>
 
       <KycReminderBanner />
+
+      {/* Reachable any time, trip or no trip — the same screen also opens pre-filtered to
+          "Roadside Assistance" from the breakdown-report banner/sheet (see MyTrip.jsx /
+          ReportBreakdownSheet.jsx), so this is the one mechanic-search screen, not a duplicate. */}
+      <button
+        onClick={() => navigate("/driver/mechanics")}
+        className="w-full bg-white rounded-xl border border-slate-100 shadow-card p-4 flex items-center gap-3 hover:border-primary/40 transition-colors text-left"
+      >
+        <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+          <Wrench size={19} className="text-amber-600" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-bold text-slate-900 text-[14px]">Find a Mechanic Nearby</p>
+          <p className="text-xs text-slate-400 mt-0.5">Search truck repair workshops near your current location</p>
+        </div>
+        <ChevronRight size={18} className="text-slate-300 flex-shrink-0" />
+      </button>
 
       {assignedTruck && (
         <div className="bg-white rounded-xl border border-slate-100 shadow-card p-5">

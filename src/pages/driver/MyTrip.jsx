@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Package, Phone, Clock, IndianRupee, Navigation, ShieldAlert, XCircle, Wrench, MessageCircle, PackagePlus, PackageMinus, CheckCircle2, KeyRound, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Package, Phone, Clock, IndianRupee, Navigation, ShieldAlert, XCircle, Wrench, MessageCircle, PackagePlus, PackageMinus, CheckCircle2, KeyRound, ChevronDown, MapPin } from "lucide-react";
 import Badge from "../../components/driver/Badge";
 import ExpressBadge from "../../components/ExpressBadge";
 import StatusTimeline from "../../components/driver/StatusTimeline";
@@ -35,6 +36,7 @@ const MECHANIC_STATUS_LABELS = {
 };
 
 export default function MyTrip() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { addToast } = useToast();
   // A driver can now have more than one simultaneously-active trip (part-load: further bookings
@@ -443,6 +445,14 @@ export default function MyTrip() {
                   {activeIncident.mechanicRequest.mechanicPhone ? ` · ${activeIncident.mechanicRequest.mechanicPhone}` : ""}
                 </p>
               )}
+              {/* Broker-arranged dispatch (above) can take a while — this is the same
+                  self-serve search as the breakdown sheet, for a driver who'd rather not wait. */}
+              <button
+                onClick={() => navigate("/driver/mechanics?category=roadside_assistance")}
+                className="flex items-center gap-1 text-xs font-bold text-amber-800 underline mt-1.5"
+              >
+                <MapPin size={12} /> Find a mechanic near me
+              </button>
             </div>
           </div>
         )}

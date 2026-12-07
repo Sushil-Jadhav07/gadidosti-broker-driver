@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Wrench, X, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Wrench, X, Loader2, MapPin } from "lucide-react";
 
 // Dedicated, one-tap breakdown report — distinct from the multi-reason ReportIncidentSheet so
 // "my truck broke down, I need a mechanic" doesn't require picking a reason from a grid first.
@@ -8,6 +9,7 @@ import { Wrench, X, Loader2 } from "lucide-react";
 // POST /api/trips/:id/report-issue endpoint; the backend auto-creates the linked
 // mechanic_requests row that the broker tracks assignment progress on.
 export default function ReportBreakdownSheet({ isOpen, onClose, onSubmit, submitting }) {
+  const navigate = useNavigate();
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
@@ -71,6 +73,16 @@ export default function ReportBreakdownSheet({ isOpen, onClose, onSubmit, submit
           ) : (
             "Report Breakdown / Need Mechanic"
           )}
+        </button>
+
+        {/* Reporting notifies the broker, who arranges a mechanic on their own time — this is a
+            separate, immediate option: search Google Places directly instead of waiting. */}
+        <button
+          onClick={() => { onClose?.(); navigate("/driver/mechanics?category=roadside_assistance"); }}
+          disabled={submitting}
+          className="w-full flex items-center justify-center gap-1.5 mt-2.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:border-primary hover:text-primary disabled:opacity-40 transition-colors"
+        >
+          <MapPin size={14} /> Find a Mechanic Near Me Now
         </button>
       </div>
     </div>,

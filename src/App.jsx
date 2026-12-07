@@ -43,6 +43,7 @@ import DriverKYC        from "./pages/driver/KYC";
 import DriverEarnings   from "./pages/driver/Earnings";
 import DriverWallet     from "./pages/driver/Wallet";
 import DriverProfile    from "./pages/driver/Profile";
+import DriverMechanics  from "./pages/driver/Mechanics";
 
 // Shared
 import Login    from "./pages/Login";
@@ -213,6 +214,7 @@ export default function App() {
               <Route path="/driver/notifications"    element={<NotificationsPage />} />
               <Route path="/driver/monthly-hiring"   element={<MonthlyHiring />} />
               <Route path="/driver/monthly-hiring/new" element={<MonthlyHiringForm />} />
+              <Route path="/driver/mechanics"        element={<DriverMechanics />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
