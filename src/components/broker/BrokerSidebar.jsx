@@ -6,7 +6,7 @@ import ChatBell from "../ChatBell";
 import {
   LayoutDashboard, Truck, Users, Inbox, UserCog, ClipboardList, History,
   IndianRupee, ShieldCheck, User, Settings, CalendarClock, Wallet,
-  LogOut, X,
+  LogOut, X, Search,
 } from "lucide-react";
 
 const NAV = [
@@ -19,6 +19,7 @@ const NAV = [
       { label: "Active Jobs", icon: ClipboardList, path: "/active-jobs" },
       { label: "Job History", icon: History, path: "/job-history" },
       { label: "Monthly Hiring", icon: CalendarClock, path: "/monthly-hiring" },
+      { label: "Logistics Discovery", icon: Search, path: "/logistics-discovery" },
     ],
   },
   {

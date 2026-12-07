@@ -29,6 +29,7 @@ import BrokerProfile  from "./pages/broker/Profile";
 import Settings       from "./pages/broker/Settings";
 import MonthlyHiring  from "./pages/MonthlyHiring";
 import MonthlyHiringForm from "./pages/MonthlyHiringForm";
+import LogisticsDiscovery from "./pages/broker/LogisticsDiscovery";
 
 // Driver
 import DriverSidebar    from "./components/driver/DriverSidebar";
@@ -195,6 +196,7 @@ export default function App() {
             <Route path="/settings"     element={<PrivateRoute role="broker"><BrokerAppLayout><Settings /></BrokerAppLayout></PrivateRoute>} />
             <Route path="/monthly-hiring" element={<PrivateRoute role="broker"><BrokerAppLayout><MonthlyHiring /></BrokerAppLayout></PrivateRoute>} />
             <Route path="/monthly-hiring/new" element={<PrivateRoute role="broker"><BrokerAppLayout><MonthlyHiringForm /></BrokerAppLayout></PrivateRoute>} />
+            <Route path="/logistics-discovery" element={<PrivateRoute role="broker"><BrokerAppLayout><LogisticsDiscovery /></BrokerAppLayout></PrivateRoute>} />
             <Route path="/notifications" element={<PrivateRoute role="broker"><BrokerAppLayout><NotificationsPage /></BrokerAppLayout></PrivateRoute>} />
 
             {/* Driver routes — all under /driver/* */}

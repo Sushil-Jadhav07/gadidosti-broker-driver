@@ -56,6 +56,8 @@ export default function MyTrip() {
   const [reportingBreakdown, setReportingBreakdown] = useState(false);
   const [activeIncident, setActiveIncident] = useState(null);
   const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+  const [showMaintenanceConfirm, setShowMaintenanceConfirm] = useState(false);
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [completingStop, setCompletingStop] = useState(null);
@@ -291,6 +293,27 @@ export default function MyTrip() {
     }
   };
 
+  // Turning ON opens a confirm dialog first — it notifies the client AND every admin, unlike
+  // most toggles in this app. Turning OFF needs no confirm: it only clears the flag, the
+  // trip's real status was never touched by it, so there's nothing destructive to walk back.
+  const handleToggleMaintenance = async () => {
+    if (!trip || togglingMaintenance) return;
+    const nextValue = !trip.underMaintenance;
+    setTogglingMaintenance(true);
+    try {
+      const response = await api.patch(`/api/trips/${trip.id}/maintenance`, { under_maintenance: nextValue }, getToken());
+      if (!response.success) throw new Error(response.message || "Failed to update maintenance status");
+      const updated = response.data?.trip;
+      setTrips((current) => current.map((t) => (t.id === trip.id ? { ...t, ...adaptTrip(updated || { ...t, underMaintenance: nextValue, maintenanceSince: nextValue ? new Date().toISOString() : null }) } : t)));
+      addToast(nextValue ? "Marked under maintenance — client and admin have been notified." : "Maintenance cleared.", "success");
+      setShowMaintenanceConfirm(false);
+    } catch (err) {
+      addToast(err.message || "Failed to update maintenance status.", "error");
+    } finally {
+      setTogglingMaintenance(false);
+    }
+  };
+
   const handleDeclineTrip = async () => {
     if (!trip) return;
     setDeclining(true);
@@ -428,7 +451,41 @@ export default function MyTrip() {
                 {activeIncident.reason === "breakdown" ? "Breakdown Reported" : "Issue Reported"}
               </span>
             )}
+            {trip.underMaintenance && (
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+                <Wrench size={12} /> Under Maintenance
+              </span>
+            )}
           </div>
+        </div>
+
+        {/* Available any time during an active trip, not just after reporting a breakdown —
+            client and admin both see this the moment it's flipped on (socket + notification),
+            and toggling it back off just reverts to showing the trip's real status again. */}
+        <div className="mb-4 bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${trip.underMaintenance ? "bg-orange-50" : "bg-slate-50"}`}>
+              <Wrench size={15} className={trip.underMaintenance ? "text-orange-600" : "text-slate-400"} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-800">Under Maintenance</p>
+              <p className="text-[11px] text-slate-400 truncate">
+                {trip.underMaintenance
+                  ? `On since ${new Date(trip.maintenanceSince).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · client & admin notified`
+                  : "Let the client and admin know your truck needs attention"}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={trip.underMaintenance}
+            onClick={() => (trip.underMaintenance ? handleToggleMaintenance() : setShowMaintenanceConfirm(true))}
+            disabled={togglingMaintenance}
+            className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${trip.underMaintenance ? "bg-orange-500" : "bg-slate-200"}`}
+          >
+            <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${trip.underMaintenance ? "translate-x-5" : ""}`} />
+          </button>
         </div>
 
         {activeIncident?.reason === "breakdown" && (
@@ -489,6 +546,13 @@ export default function MyTrip() {
               className="w-11 h-11 rounded-full bg-white shadow-modal border border-slate-100 flex items-center justify-center text-primary hover:bg-primary/5 active:scale-95 transition-all"
             >
               <MessageCircle size={19} />
+            </button>
+            <button
+              onClick={() => navigate("/driver/mechanics")}
+              title="Find a Mechanic Nearby"
+              className="w-11 h-11 rounded-full bg-white shadow-modal border border-slate-100 flex items-center justify-center text-amber-600 hover:bg-amber-50 active:scale-95 transition-all"
+            >
+              <Wrench size={19} />
             </button>
             <button
               onClick={() => setShowSOS(true)}
@@ -651,6 +715,16 @@ export default function MyTrip() {
         message="Your broker will be notified and can assign the trip to another lorry. This action cannot be undone."
         confirmText={declining ? "Declining..." : "Decline Trip"}
         variant="danger"
+      />
+
+      <ConfirmDialog
+        isOpen={showMaintenanceConfirm}
+        onClose={() => setShowMaintenanceConfirm(false)}
+        onConfirm={handleToggleMaintenance}
+        title="Mark trip as Under Maintenance?"
+        message="The client and your admin will both be notified right away. Turn this off once you're back on the road — your trip's actual status won't change."
+        confirmText={togglingMaintenance ? "Updating..." : "Mark Under Maintenance"}
+        variant="warning"
       />
 
       <Modal isOpen={showPickupOtpPrompt} onClose={() => setShowPickupOtpPrompt(false)} title="Confirm Pickup" size="sm">
