@@ -328,10 +328,10 @@ export default function Login() {
                     role === id
                       ? "bg-white shadow text-primary"
                       : "text-slate-500 hover:text-slate-700"
-                  }`}>
+                  }`}>  
                   <Icon size={15} /> 
                   {label}
-                </button>
+                </button> 
               ))}
             </div>
 

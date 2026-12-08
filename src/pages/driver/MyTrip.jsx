@@ -11,6 +11,7 @@ import DeliveryCompletionFlow from "../../components/driver/DeliveryCompletionFl
 import EmergencySheet from "../../components/driver/EmergencySheet";
 import ReportIncidentSheet from "../../components/driver/ReportIncidentSheet";
 import ReportBreakdownSheet from "../../components/driver/ReportBreakdownSheet";
+import FindTechnicianModal from "../../components/driver/FindTechnicianModal";
 import ConfirmDialog from "../../components/broker/ConfirmDialog";
 import Modal from "../../components/broker/Modal";
 import ChatWindow from "../../components/ChatWindow";
@@ -58,6 +59,7 @@ export default function MyTrip() {
   const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
   const [showMaintenanceConfirm, setShowMaintenanceConfirm] = useState(false);
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
+  const [showFindTechnician, setShowFindTechnician] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [completingStop, setCompletingStop] = useState(null);
@@ -462,30 +464,43 @@ export default function MyTrip() {
         {/* Available any time during an active trip, not just after reporting a breakdown —
             client and admin both see this the moment it's flipped on (socket + notification),
             and toggling it back off just reverts to showing the trip's real status again. */}
-        <div className="mb-4 bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${trip.underMaintenance ? "bg-orange-50" : "bg-slate-50"}`}>
-              <Wrench size={15} className={trip.underMaintenance ? "text-orange-600" : "text-slate-400"} />
+        <div className="mb-4 bg-white border border-slate-200 rounded-lg p-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${trip.underMaintenance ? "bg-orange-50" : "bg-slate-50"}`}>
+                <Wrench size={15} className={trip.underMaintenance ? "text-orange-600" : "text-slate-400"} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-800">Under Maintenance</p>
+                <p className="text-[11px] text-slate-400 truncate">
+                  {trip.underMaintenance
+                    ? `On since ${new Date(trip.maintenanceSince).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · client & admin notified`
+                    : "Let the client and admin know your truck needs attention"}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-800">Under Maintenance</p>
-              <p className="text-[11px] text-slate-400 truncate">
-                {trip.underMaintenance
-                  ? `On since ${new Date(trip.maintenanceSince).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · client & admin notified`
-                  : "Let the client and admin know your truck needs attention"}
-              </p>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {trip.underMaintenance && (
+                <button
+                  type="button"
+                  onClick={() => setShowFindTechnician(true)}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-bold hover:bg-orange-100 transition-colors"
+                >
+                  <Wrench size={11} /> Find Technician
+                </button>
+              )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={trip.underMaintenance}
+                onClick={() => (trip.underMaintenance ? handleToggleMaintenance() : setShowMaintenanceConfirm(true))}
+                disabled={togglingMaintenance}
+                className={`relative w-8 h-[18px] rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${trip.underMaintenance ? "bg-orange-500" : "bg-slate-200"}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-[14px] h-[14px] bg-white rounded-full shadow transition-transform ${trip.underMaintenance ? "translate-x-[14px]" : ""}`} />
+              </button>
             </div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={trip.underMaintenance}
-            onClick={() => (trip.underMaintenance ? handleToggleMaintenance() : setShowMaintenanceConfirm(true))}
-            disabled={togglingMaintenance}
-            className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors disabled:opacity-50 ${trip.underMaintenance ? "bg-orange-500" : "bg-slate-200"}`}
-          >
-            <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${trip.underMaintenance ? "translate-x-5" : ""}`} />
-          </button>
         </div>
 
         {activeIncident?.reason === "breakdown" && (
@@ -670,13 +685,21 @@ export default function MyTrip() {
           </button>
         )}
         <div>
-          <TripStatusButton
-            status={statusKey}
-            onStatusChange={handleStatusChange}
-            disabled={!!statusButtonDisabledReason}
-          />
-          {statusButtonDisabledReason && (
-            <p className="text-[11px] text-amber-600 font-medium text-center mt-1.5">{statusButtonDisabledReason}</p>
+          {trip.underMaintenance ? (
+            <div className="flex items-center justify-center gap-2 py-3 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold">
+              <Wrench size={14} /> Trip progress is paused while under maintenance
+            </div>
+          ) : (
+            <>
+              <TripStatusButton
+                status={statusKey}
+                onStatusChange={handleStatusChange}
+                disabled={!!statusButtonDisabledReason}
+              />
+              {statusButtonDisabledReason && (
+                <p className="text-[11px] text-amber-600 font-medium text-center mt-1.5">{statusButtonDisabledReason}</p>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -725,6 +748,12 @@ export default function MyTrip() {
         message="The client and your admin will both be notified right away. Turn this off once you're back on the road — your trip's actual status won't change."
         confirmText={togglingMaintenance ? "Updating..." : "Mark Under Maintenance"}
         variant="warning"
+      />
+
+      <FindTechnicianModal
+        isOpen={showFindTechnician}
+        onClose={() => setShowFindTechnician(false)}
+        trip={trip}
       />
 
       <Modal isOpen={showPickupOtpPrompt} onClose={() => setShowPickupOtpPrompt(false)} title="Confirm Pickup" size="sm">
